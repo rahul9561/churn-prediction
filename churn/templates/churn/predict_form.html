@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-5">
+  <div class="text-center mb-5">
+    <h2 class="display-5 fw-bold text-primary">Customer Churn Prediction</h2>
+    <p class="text-muted">Enter customer details to predict churn probability</p>
+  </div>
+
+  <div class="row justify-content-center">
+    <div class="col-lg-6 col-md-8">
+      <div class="card shadow-sm border-0 p-4">
+        <form method="post" class="needs-validation" novalidate>
+          {% csrf_token %}
+          <div class="row g-3">
+            {% for field in form %}
+              <div class="col-12">
+                <div class="form-floating">
+                  {{ field }}
+                  <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                  {% if field.errors %}
+                    <div class="invalid-feedback">
+                      {{ field.errors|join:", " }}
+                    </div>
+                  {% endif %}
+                </div>
+              </div>
+            {% endfor %}
+            <div class="col-12">
+              <button type="submit" class="btn btn-primary w-100 py-3">Predict Churn</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      {% if result %}
+      <div class="card shadow-sm mt-4 p-4 
+                  {% if result.churn %}border-danger bg-danger-subtle{% else %}border-success bg-success-subtle{% endif %}"
+           style="animation: fadeIn 0.5s ease-in;">
+        <h5 class="card-title mb-3 
+                   {% if result.churn %}text-danger{% else %}text-success{% endif %}">
+          Prediction Result
+        </h5>
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <p class="mb-1"><strong>Churn:</strong> 
+              {% if result.churn %}Yes{% else %}No{% endif %}
+            </p>
+            <p class="mb-0"><strong>Probability:</strong> {{ result.probability|floatformat:2 }}%</p>
+          </div>
+          <span class="fs-1 {% if result.churn %}text-danger{% else %}text-success{% endif %}">
+            {% if result.churn %}⚠️{% else %}✅{% endif %}
+          </span>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<style>
+  .form-floating > .form-control:focus ~ label,
+  .form-floating > .form-control:not(:placeholder-shown) ~ label {
+    transform: scale(0.85) translateY(-0.5rem) translateX(0.15rem);
+  }
+  .form-control:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 0 0.25rem rgba(0, 123, 255, 0.25);
+  }
+  .card {
+    transition: transform 0.2s ease-in-out;
+  }
+  .card:hover {
+    transform: translateY(-5px);
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .btn-primary {
+    transition: all 0.3s ease;
+  }
+  .btn-primary:hover {
+    transform: scale(1.05);
+  }
+</style>
+
+<script>
+  // Bootstrap form validation
+  (function () {
+    'use strict'
+    const forms = document.querySelectorAll('.needs-validation')
+    Array.from(forms).forEach(form => {
+      form.addEventListener('submit', event => {
+        if (!form.checkValidity()) {
+          event.preventDefault()
+          event.stopPropagation()
+        }
+        form.classList.add('was-validated')
+      }, false)
+    })
+  })()
+</script>
+{% endblock %}
